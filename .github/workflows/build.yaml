@@ -1,0 +1,93 @@
+name: Build
+
+on:
+  workflow_dispatch:
+
+env:
+  PACKAGE_NAME: pynitrokey
+  POETRY_SPEC: poetry >=2,<3
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+
+    outputs:
+      pynitrokey_sha: ${{ steps.pynitrokey_sha.outputs.PYNITROKEY_SHA }}
+      pynitrokey_tag: ${{ steps.pynitrokey_tag.outputs.PYNITROKEY_TAG }}
+
+    steps:
+      - name: Checkout pynitrokey Repository
+        uses: actions/checkout@v4
+        with:
+          repository: 'Nitrokey/pynitrokey'
+          path: 'pynitrokey'
+          fetch-depth: 0
+          tags: true
+
+      - name: Get latest tag from pynitrokey
+        id: pynitrokey_tag
+        run: |
+          cd pynitrokey
+          git fetch --tags
+          PYNITROKEY_TAG=$(git tag --sort=-v:refname | head -n 1)
+          echo "PYNITROKEY_TAG=$PYNITROKEY_TAG" >> $GITHUB_OUTPUT
+
+      - name: Checkout latest tag
+        run: |
+          cd pynitrokey
+          git checkout $(git tag --sort=-v:refname | head -n 1)
+
+      - name: Get pynitrokey commit SHA
+        id: pynitrokey_sha
+        run: |
+          cd pynitrokey
+          echo "PYNITROKEY_SHA=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+
+ build-deb:
+    runs-on: ubuntu-latest
+    needs: prepare
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install required packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y binutils gcc git libpcsclite-dev libusb-1.0-0 make swig
+      - uses: actions/setup-python@v7
+      - name: Install dependencies
+        run: pip install toml-cli
+      - name: Checkout pynitrokey Repository
+        uses: actions/checkout@v4
+        with:
+          repository: 'Nitrokey/pynitrokey'
+          path: 'pynitrokey'
+          fetch-depth: 0
+          tags: true
+
+      - name: Checkout tag
+        run: |
+          cd pynitrokey
+          git fetch --tags
+          git checkout $(git tag --sort=-v:refname | head -n 1)
+
+      - name: Install poetry
+        run: pip install "${POETRY_SPEC}"     
+      - name: Create virtual environment
+        run: poetry sync --all-extras --with pyinstaller
+      - name: Build
+        run: |
+            cd pynitrokey
+            poetry run pyinstaller -- ci-scripts/pyinstaller.spec -- --mode onefile --platform linux
+      - name: Test onefile
+        run: |
+            cd pynitrokey
+            dist/nitropy --help
+            dist/nitropy version
+            dist/nitropy nethsm --host nethsmdemo.nitrokey.com state
+            dist/nitropy list
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: nitropy-onefile
+          path: pynitrokey/dist/nitropy

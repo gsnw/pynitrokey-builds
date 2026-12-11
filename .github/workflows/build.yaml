@@ -52,6 +52,11 @@ jobs:
       CXXFLAGS: "-march=x86-64-v2 -mtune=generic"
 
     steps:
+      - name: Ubuntu Version prüfen
+        run: lsb_release -a
+      - name: glibc Version prüfen
+        run: ldd --version
+        
       - name: Checkout repository
         uses: actions/checkout@v4
       - name: Install required packages

@@ -78,6 +78,10 @@ jobs:
             cd pynitrokey
             poetry sync --all-extras --with pyinstaller
       - name: Build
+        env:
+          CFLAGS: "-march=x86-64-v2 -mtune=generic"
+          CXXFLAGS: "-march=x86-64-v2 -mtune=generic"
+          PIP_NO_CACHE_DIR: "1"
         run: |
             cd pynitrokey
             poetry run pyinstaller -- ci-scripts/pyinstaller.spec -- --mode onefile --platform linux

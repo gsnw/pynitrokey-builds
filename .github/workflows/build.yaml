@@ -6,8 +6,6 @@ on:
 env:
   PACKAGE_NAME: pynitrokey
   POETRY_SPEC: poetry >=2,<3
-  CFLAGS: "-march=x86-64-v2 -mtune=generic"
-  CXXFLAGS: "-march=x86-64-v2 -mtune=generic"
   PIP_NO_CACHE_DIR: "1"
 
 jobs:
@@ -49,6 +47,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     needs: prepare
+    env:
+      CFLAGS: "-march=x86-64-v2 -mtune=generic"
+      CXXFLAGS: "-march=x86-64-v2 -mtune=generic"
 
     steps:
       - name: Checkout repository
@@ -60,7 +61,7 @@ jobs:
       - name: Setup python
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version: "3.13"
       - name: Install dependencies
         run: pip install toml-cli
       - name: Checkout pynitrokey Repository

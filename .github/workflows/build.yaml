@@ -19,7 +19,7 @@ jobs:
       - name: Checkout pynitrokey Repository
         uses: actions/checkout@v4
         with:
-          repository: 'Nitrokey/pynitrokey'
+          repository: 'gsnw/pynitrokey'
           path: 'pynitrokey'
           fetch-depth: 0
           tags: true
@@ -43,7 +43,7 @@ jobs:
           cd pynitrokey
           echo "PYNITROKEY_SHA=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
 
-  build-deb:
+  build:
     runs-on: ubuntu-latest
     needs: prepare
 
@@ -60,7 +60,7 @@ jobs:
       - name: Checkout pynitrokey Repository
         uses: actions/checkout@v4
         with:
-          repository: 'Nitrokey/pynitrokey'
+          repository: 'gsnw/pynitrokey'
           path: 'pynitrokey'
           fetch-depth: 0
           tags: true
@@ -79,8 +79,7 @@ jobs:
             poetry sync --all-extras --with pyinstaller
       - name: Build
         run: |
-            cd pynitrokey
-            poetry run pyinstaller -- ci-scripts/pyinstaller.spec -- --mode onefile --platform linux
+            poetry run pyinstaller -- pynitrokey/ci-scripts/pyinstaller.spec -- --mode onefile --platform linux
       - name: Test onefile
         run: |
             cd pynitrokey

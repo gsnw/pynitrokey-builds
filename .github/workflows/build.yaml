@@ -6,7 +6,6 @@ on:
 env:
   PACKAGE_NAME: pynitrokey
   POETRY_SPEC: poetry >=2,<3
-  PIP_NO_CACHE_DIR: "1"
 
 jobs:
   prepare:
@@ -47,10 +46,7 @@ jobs:
   build:
     runs-on: ubuntu-24.04
     needs: prepare
-    env:
-      CFLAGS: "-march=x86-64-v2 -mtune=generic"
-      CXXFLAGS: "-march=x86-64-v2 -mtune=generic"
-
+    
     steps:
       - name: Ubuntu Version prüfen
         run: lsb_release -a
@@ -65,8 +61,6 @@ jobs:
           sudo apt-get install -y binutils gcc git libpcsclite-dev libusb-1.0-0 make swig libhidapi-dev libudev-dev
       - name: Setup python
         uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
       - name: Install dependencies
         run: pip install toml-cli
       - name: Checkout pynitrokey Repository

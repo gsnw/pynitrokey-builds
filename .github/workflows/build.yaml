@@ -45,7 +45,7 @@ jobs:
           echo "PYNITROKEY_SHA=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
 
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: prepare
     env:
       CFLAGS: "-march=x86-64-v2 -mtune=generic"
